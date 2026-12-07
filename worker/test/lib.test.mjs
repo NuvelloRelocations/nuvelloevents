@@ -77,3 +77,11 @@ test("message body is base64 and decodes to the text", () => {
 test("dot-stuffing protects the end-of-message marker", () => {
   assert.equal(dotStuff(".a\r\n.\r\nb"), "..a\r\n..\r\nb");
 });
+
+test("LinkedIn profile: up to 200 characters, shown in the RSVP", () => {
+  const url = "https://www.linkedin.com/in/" + "a".repeat(172);
+  assert.equal(url.length, 200);
+  const data = validate({ ...good, role: url }).data;
+  assert.match(registrationEmails(data, env, new Date())[0].text, /\nLinkedIn Profile: {2}https:\/\/www\.linkedin\.com\/in\/a+\n/);
+  assert.equal(validate({ ...good, role: url + "a" }).ok, false);
+});
